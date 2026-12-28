@@ -21,14 +21,13 @@ An agent with a real issue has not been tried. A real Orca chat has been tried b
 
 ## Phase 2: where it is
 
-Ready in the repository:
+The first version is 0.1.0. What there is:
 
 - A tag builds the programs for macOS and Linux, with their sums and licences, and leaves them in a draft. [How to release](releasing.md) has the steps.
 - Guides to install Hermod, to receive from a real service, and to keep it running.
 
 What is left:
 
-- Publish the first version, 0.1.0.
 - Somebody new follows the README, and receives a first event in ten minutes, without help.
 
 There is no installer: it is one file to download. There are no packages for Homebrew, no container images and no Apple signature either.

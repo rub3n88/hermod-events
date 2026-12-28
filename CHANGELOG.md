@@ -6,7 +6,7 @@ What changes for someone who uses Hermod. The format follows [Keep a Changelog](
 
 Nothing yet.
 
-## 0.1.0 - date to be set
+## 0.1.0 - 2026-12-29
 
 The first version. It works on a single computer. The configuration may still change from one version to the next, and this file will say how.
 

@@ -487,7 +487,7 @@ When a new version changes the format of the database, it updates yours the firs
 ## Where it is going
 
 1. **One computer.** This is what there is.
-2. A first public version, for one computer.
+2. A first public version, for one computer: 0.1.0.
 3. A server that is always on, and computers that collect their events when they wake up.
 4. [Actions](docs/actions.md): agents acting on other services, within your limits.
 
