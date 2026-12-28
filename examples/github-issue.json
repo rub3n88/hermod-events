@@ -1,0 +1,11 @@
+{
+  "action": "opened",
+  "issue": {
+    "number": 42,
+    "title": "The export button does nothing",
+    "body": "I press Export and no file is downloaded. It worked last week.",
+    "html_url": "https://example.com/issues/42",
+    "user": { "login": "example-user" }
+  },
+  "repository": { "full_name": "example/shop" }
+}

@@ -1,0 +1,40 @@
+name: test
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_call: # release.yml runs the same checks
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - name: Check formatting
+        run: |
+          files=$(gofmt -l .)
+          if [ -n "$files" ]; then
+            echo "Run gofmt -w on these files:"
+            echo "$files"
+            exit 1
+          fi
+      - run: go vet ./...
+      - run: go vet -tags crashtest ./...
+      - run: go test -race ./...
+      - run: go run honnef.co/go/tools/cmd/staticcheck@v0.8.2 ./...
+      - run: go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...
+      - name: Check the licences of the dependencies
+        run: sh scripts/licenses.sh --check
+      - name: Build the files of a release, and run the one for this system
+        run: |
+          sh scripts/build.sh
+          "dist/hermod-$(go env GOOS)-$(go env GOARCH)/hermod" version

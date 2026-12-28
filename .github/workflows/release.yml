@@ -1,0 +1,50 @@
+# A tag such as v0.1.0 builds the programs and leaves them in a draft release.
+# Nobody sees the draft until the owner publishes it by hand. See docs/releasing.md.
+name: release
+on:
+  push:
+    tags: ["v[0-9]*"]
+permissions: {}
+jobs:
+  test:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/test.yml
+  draft:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write # to create the draft
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false # nothing that another run left behind goes into a release
+      - run: sh scripts/notes.sh "$GITHUB_REF_NAME" > "$RUNNER_TEMP/notes.md"
+      - run: sh scripts/build.sh "$GITHUB_REF_NAME"
+      - name: Leave a draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        # Asking for the list tells "there is none" from "the question failed", which stops here.
+        # The title changes last: a draft that something cut off says that it is incomplete.
+        run: |
+          gh api --paginate "repos/$GH_REPO/releases" --jq '.[].tag_name' > "$RUNNER_TEMP/releases"
+          found=0
+          grep -qxF -- "$GITHUB_REF_NAME" "$RUNNER_TEMP/releases" || found=$?
+          if [ "$found" -eq 0 ]; then
+            echo "There is already a release or a draft for $GITHUB_REF_NAME. If it is a draft, delete it and run this again."
+            exit 1
+          elif [ "$found" -ne 1 ]; then # 1 is "not there"; anything else, that grep failed
+            echo "Cannot read the list of releases."
+            exit 1
+          fi
+          gh release create "$GITHUB_REF_NAME" --draft --verify-tag \
+            --title "INCOMPLETE, do not publish: $GITHUB_REF_NAME" \
+            --notes-file "$RUNNER_TEMP/notes.md" \
+            dist/*.tar.gz dist/SHA256SUMS
+          gh release edit "$GITHUB_REF_NAME" --title "Hermod $GITHUB_REF_NAME"

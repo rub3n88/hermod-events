@@ -1,0 +1,6 @@
+/hermod
+*.db
+*.db-shm
+*.db-wal
+*.secret
+/dist/

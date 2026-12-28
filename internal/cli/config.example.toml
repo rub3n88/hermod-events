@@ -1,0 +1,62 @@
+# Hermod configuration. Restart "hermod up" after changing it.
+
+listen = "127.0.0.1:8787"   # only this computer; put a tunnel in front to receive from outside
+
+# Your own program, which runs when a delivery ends uncertain, rejected or expired, and reads
+# from standard input what to look at. Keep it here, above the first [ ].
+# alert = ["sh", "alert.sh"]
+
+# ---- Sources: who sends events, and how to know it is really them ------------------
+# Each one receives at http://127.0.0.1:8787/in/<name>
+
+[source.hello]              # used by "hermod test hello"
+verify = { kind = "standard-webhooks" }
+secret = "file:secrets/hello.secret"
+
+# [source.github]
+# verify    = { kind = "hmac-sha256", header = "X-Hub-Signature-256", prefix = "sha256=" }
+# secret    = "file:secrets/github.secret"
+# id_from   = "header:X-GitHub-Delivery"
+# type_from = "header:X-GitHub-Event"
+
+# [source.holded]
+# verify    = { kind = "hmac-sha256", header = "x-holded-webhook-signature", prefix = "sha256=" }
+# secret    = "file:secrets/holded.secret"
+# id_from   = "header:x-holded-webhook-id"
+# type_from = "header:x-holded-webhook-event"
+
+# ---- Rules: which events go to which targets ----------------------------------------
+# An event that matches no rule is kept and shown by "hermod events", but not delivered.
+
+[[rule]]
+source = "hello"
+to     = ["printer"]
+
+# [[rule]]
+# source  = "github"
+# types   = ["issues"]                  # any type if missing
+# where   = { action = "opened" }       # each field must have exactly this value
+# to      = ["triage"]
+# expires = "24h"                       # stop waiting for the target; default 168h
+
+# ---- Targets: what to do with an event ----------------------------------------------
+
+[target.printer]            # prints the text in the terminal of "hermod up"
+kind         = "program"
+command      = ["cat"]
+instructions = "This is an example. An agent would read your instructions here."
+fields       = ["message"]  # what the agent sees of the content; ["*"] is everything
+
+# [target.triage]
+# kind         = "orca"
+# chat         = "orca_session_id:00000000-0000-0000-0000-000000000000"
+# instructions = "Summarise this issue and suggest a label. Do not change anything."
+# fields       = ["issue.title", "issue.body", "issue.html_url"]
+# max_per_hour = 10                     # the rest wait; default 10
+# only_if      = ["/path/to/worth-a-look"]   # your own program: 0 delivers, 10 skips, anything else waits
+
+# [target.archive]          # saves each event as one line of JSON, without any model
+# kind    = "program"
+# command = ["sh", "-c", "cat >> events.jsonl"]
+# dir     = "archive"       # where it starts; relative to this folder, and must exist
+# input   = "json"          # data for a program, never for an agent; no instructions or fields; 600 per hour
